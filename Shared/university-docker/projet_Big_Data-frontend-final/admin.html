@@ -179,38 +179,42 @@ form.addEventListener('submit', async (event) => {
         );
 
         if (response.ok) {
-
             sessionStorage.setItem('token', token);
             sessionStorage.setItem('username', username);
 
             msg.className =
                 'text-center text-sm font-medium text-green-700';
 
-            msg.textContent =
-                'Connexion réussie. Bienvenue ' + username;
+            msg.textContent = 'Connexion réussie. Bienvenue ' + username;
 
             setTimeout(() => {
                 window.location.href = 'dashboard.html';
             }, 600);
 
         } else {
-
             sessionStorage.removeItem('token');
 
             msg.className =
                 'text-center text-sm font-medium text-red-600';
 
-            msg.textContent =
-                'Identifiant ou mot de passe incorrect.';
+            if (response.status === 401 || response.status === 403) {
+                msg.textContent = 'Identifiant ou mot de passe incorrect.';
+            } else {
+                msg.textContent =
+                    'Erreur serveur : ' + response.status;
+            }
+
+            console.error('Erreur HTTP:', response.status);
         }
 
     } catch (error) {
+        console.error('Erreur de connexion:', error);
 
         msg.className =
             'text-center text-sm font-medium text-red-600';
 
         msg.textContent =
-            'Impossible de joindre le serveur. Vérifie le backend.';
+            'Connexion impossible. Vérifie CORS et le backend.';
     }
 });
 </script>
