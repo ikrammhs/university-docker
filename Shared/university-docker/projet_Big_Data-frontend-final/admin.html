@@ -149,74 +149,44 @@
 
   </div>
 
- <!-- Connexion de l'admin au backend Spring Boot -->
-<script>
-const API_BASE = '';
+  <!-- Connexion de l'admin au backend Spring Boot -->
+  <script>
+    const API_BASE = '';
 
-const form = document.getElementById('login-form');
-const msg = document.getElementById('login-msg');
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('login-msg');
 
-form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();           // empêche la page de se recharger
 
-    const username = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
+      const username = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const token = btoa(username + ':' + password);   // identifiant:mot de passe encodés
 
-    const token = btoa(username + ':' + password);
+      msg.className = 'text-center text-sm text-slate-500';
+      msg.textContent = 'Connexion en cours…';
 
-    msg.className = 'text-center text-sm text-slate-500';
-    msg.textContent = 'Connexion en cours...';
-
-    try {
-        const response = await fetch(
-            API_BASE + '/api/auth/check',
-            {
-                method: 'GET',
-                headers: {
-                    'Authorization': 'Basic ' + token
-                }
-            }
-        );
+      try {
+        const response = await fetch(API_BASE + '/api/auth/check', {
+          headers: { 'Authorization': 'Basic ' + token }
+        });
 
         if (response.ok) {
-            sessionStorage.setItem('token', token);
-            sessionStorage.setItem('username', username);
-
-            msg.className =
-                'text-center text-sm font-medium text-green-700';
-
-            msg.textContent = 'Connexion réussie. Bienvenue ' + username;
-
-            setTimeout(() => {
-                window.location.href = 'dashboard.html';
-            }, 600);
-
+          sessionStorage.setItem('token', token);
+          sessionStorage.setItem('username', username);
+          msg.className = 'text-center text-sm font-medium text-green-700';
+          msg.textContent = 'Connexion réussie. Bienvenue ' + username + '.';
+                    setTimeout(() => { location.href = 'dashboard.html'; }, 600);
         } else {
-            sessionStorage.removeItem('token');
-
-            msg.className =
-                'text-center text-sm font-medium text-red-600';
-
-            if (response.status === 401 || response.status === 403) {
-                msg.textContent = 'Identifiant ou mot de passe incorrect.';
-            } else {
-                msg.textContent =
-                    'Erreur serveur : ' + response.status;
-            }
-
-            console.error('Erreur HTTP:', response.status);
+          sessionStorage.removeItem('token');
+          msg.className = 'text-center text-sm font-medium text-red-600';
+          msg.textContent = 'Identifiant ou mot de passe incorrect.';
         }
-
-    } catch (error) {
-        console.error('Erreur de connexion:', error);
-
-        msg.className =
-            'text-center text-sm font-medium text-red-600';
-
-        msg.textContent =
-            'Connexion impossible. Vérifie CORS et le backend.';
-    }
-});
-</script>
+      } catch (error) {
+        msg.className = 'text-center text-sm font-medium text-red-600';
+        msg.textContent = 'Impossible de joindre le serveur. Vérifie que le backend est lancé.';
+      }
+    });
+  </script>
 </body>
 </html>
