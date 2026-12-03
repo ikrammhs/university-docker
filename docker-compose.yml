@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17
+    container_name: university-db
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d projet_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    environment:
+      POSTGRES_DB: projet_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ikram12
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+       - university-network
+  app:
+    build:
+      context: ./projet_Big_Data-backend-final/backend
+    container_name: university-app
+    restart: always
+    ports:
+     - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/projet_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ikram12
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin123
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - university-network
+volumes:
+  postgres_data:
+networks:
+  university-network:
+    driver: bridge
+
+
